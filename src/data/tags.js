@@ -227,7 +227,7 @@ const TAGS = {
     icon: Codex,
   },
   T3: {
-    name: "T3",
+    name: "T3 Code",
     class: "bg-[#4d325e] text-white",
     icon: T3,
   },
