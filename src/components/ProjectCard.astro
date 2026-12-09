@@ -29,6 +29,7 @@ import Tags from "./Tags.astro";
         <img
           alt={title}
           transition:name=`imageProject${id}`
+          data-shared-image={id}
           loading={"eager"}
           class=` ${imagePosition} object-cover h-full w-full  rounded-2xl transition duration-200 translate-y-0  hover-hover:group-hover:saturate-[1.25]  hover-hover:group-hover:scale-[1.03]`
           src={image}

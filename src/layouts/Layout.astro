@@ -482,6 +482,49 @@ const { title, description } = Astro.props;
     ></script>
 
     <script>
+      // Project images morph between a project card and the project detail page.
+      // In other navigations (for example, from the navbar) the morph detaches the images
+      // from their cards, so the images lose their transition name.
+      // An image keeps its name only when the navigation enters or leaves a project detail page
+      // and the same image is on both pages.
+      const isProjectDetail = (url: URL) => /^\/projects\/[^/]+\/?$/.test(url.pathname);
+      const sharedImages = (root: Document) =>
+        [...root.querySelectorAll<HTMLElement>("[data-shared-image]")];
+
+      document.addEventListener("astro:before-preparation", (event) => {
+        const load = event.loader;
+        // Runs after the new page loads and before the browser captures the old page.
+        event.loader = async () => {
+          await load();
+          if (event.newDocument) pairSharedImages(event);
+        };
+      });
+
+      function pairSharedImages(event: { from: URL; to: URL; newDocument: Document }) {
+        const oldImages = sharedImages(document);
+        const newImages = sharedImages(event.newDocument);
+        const detail = isProjectDetail(event.from) || isProjectDetail(event.to);
+        const oldIds = new Set(oldImages.map((image) => image.dataset.sharedImage));
+        const newIds = new Set(newImages.map((image) => image.dataset.sharedImage));
+
+        // The removed scope stays in data-shared-scope, so a later navigation can restore it.
+        const detach = (images: HTMLElement[], otherIds: Set<string | undefined>) => {
+          for (const image of images) {
+            const scope =
+              image.getAttribute("data-astro-transition-scope") ?? image.dataset.sharedScope;
+            if (!scope) continue;
+            image.dataset.sharedScope = scope;
+            if (detail && otherIds.has(image.dataset.sharedImage)) {
+              image.setAttribute("data-astro-transition-scope", scope);
+            } else {
+              image.removeAttribute("data-astro-transition-scope");
+            }
+          }
+        };
+        detach(oldImages, newIds);
+        detach(newImages, oldIds);
+      }
+
       document.addEventListener("astro:page-load", () => {
         //add class animation-reveal-scroll to elements that have animate-on-scroll class, with an observer
         const observer = new IntersectionObserver(
