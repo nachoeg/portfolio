@@ -363,14 +363,8 @@ const { title, description } = Astro.props;
         }
 
         @keyframes incline-topright {
-          0% {
-            transform: perspective(500px) rotateX(0deg) rotateY(70deg);
-            transform-style: preserve-3d;
-          }
-          100% {
-            transform: perspective(500px) rotateX(0deg) rotateY(0deg);
-            transform-style: preserve-3d;
-          }
+          from { rotate: y 70deg; }
+          to { rotate: y 0deg; }
         }
 
         @keyframes appear {

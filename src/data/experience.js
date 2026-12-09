@@ -5,9 +5,12 @@ export const EXPERIENCE = [
     id: 1,
     image: "/assets/cespi.webp",
     company: "CeSPI",
-    title: "Desarrollador Java Backend/Frontend Web Jr.",
-    description:
-      "Trabajé en el desarrollo y mantenimiento de SEM (Solución de Estacionamiento Medido), una aplicación web para la gestión de estacionamientos medidos utilizada en todo el país. Implementé nuevas funcionalidades, desde el frontend hasta el backend, realicé migraciones en la base de datos y brindé soporte técnico a los municipios.",
+    title: "Desarrollador Full Stack",
+    description: [
+      "Desarrollo y mantengo SEM, la plataforma de estacionamiento medido que usan más de 70 municipios de Argentina.",
+      "Desde julio de 2026 migro vistas de AngularJS a Angular 14 con TypeScript, reviso y apruebo merge requests en GitLab y configuro Claude Code para el proyecto. Creo y mantengo skills y hooks que usa el equipo.",
+      "Entre marzo de 2025 y julio de 2026 implementé funcionalidades con Java, Spring y Angular, gestioné migraciones de bases de datos con Flyway y brindé soporte a municipios ante incidencias en producción.",
+    ],
     location: "La Plata, Argentina",
     mode: "Híbrido",
     url: "https://www.cespi.unlp.edu.ar/",
