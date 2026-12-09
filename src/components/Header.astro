@@ -25,6 +25,10 @@ const navItems = [
     url: "/about",
   },
 ];
+
+const isActive = (url: string) =>
+  (url == "/" && Astro.url.pathname === url) ||
+  (url !== "/" && Astro.url.pathname.startsWith(url));
 ---
 
 <header
@@ -39,17 +43,23 @@ const navItems = [
     <LanguageToggle />
   </NavBar> -->
   <nav
-    class="flex items-center justify-center mx-auto p-1 mt-5 backdrop-blur shadow border border-neutral-200 dark:border-neutral-800/50 text-neutral-700 dark:text-neutral-400 rounded-full bg-gray-200 dark:bg-neutral-900/90"
+    id="site-nav"
+    class="relative flex items-center justify-center mx-auto p-1 mt-5 backdrop-blur shadow border border-neutral-200 dark:border-neutral-800/50 text-neutral-700 dark:text-neutral-400 rounded-full bg-gray-200 dark:bg-neutral-900/90"
   >
+    <!-- Liquid background that moves between the active items. -->
+    <span
+      data-nav-indicator
+      aria-hidden="true"
+      class="absolute left-0 top-0 rounded-full bg-white dark:bg-neutral-700/80 shadow pointer-events-none opacity-0"
+    ></span>
     {
       navItems.map((link) => (
         <a
-          class={`group px-4 text-center py-1 flex flex-col gap-2 rounded-full font-medium items-center justify-center text-nowrap nav-item  ${
-            (link.url == "/" && Astro.url.pathname === link.url) ||
-            (link.url !== "/" && Astro.url.pathname.startsWith(link.url))
-              ? "animation-click bg-white dark:bg-neutral-700/80 text-black dark:text-white shadow "
-              : "bg-white/0 dark:bg-neutral-800/0 "
+          class={`relative group px-4 text-center py-1 flex flex-col gap-2 rounded-full font-medium items-center justify-center text-nowrap nav-item transition-colors duration-300 ${
+            isActive(link.url) ? "text-black dark:text-white" : ""
           }`}
+          data-active={isActive(link.url) ? "" : undefined}
+          aria-current={isActive(link.url) ? "page" : undefined}
           aria-label={link.label}
           href={link.url}
         >
@@ -70,23 +80,156 @@ const navItems = [
   </nav>
 </header>
 
-<script is:inline>
-  //   document.addEventListener("astro:page-load", () => {
-  //     var prevScrollpos = window.scrollY;
-  //     var header = document.querySelector("header");
-  //     if (window.innerWidth < 640) {
-  //       window.onscroll = function () {
-  //         var currentScrollPos = window.scrollY;
-  //         if (prevScrollpos > currentScrollPos) {
-  //           header.style.top = "0";
-  //         } else {
-  //           header.style.top = "-60px";
-  //         }
-  //         prevScrollpos = currentScrollPos;
-  //       };
-  //     } else {
-  //       header.style.top = "0";
-  //     }
-  //   });
-  //
+<script>
+  type Box = { left: number; top: number; width: number; height: number };
+
+  const DURATION = 750;
+  const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+
+  let previous: Box | undefined;
+  let frame = 0;
+  let observer: ResizeObserver | undefined;
+
+  function parts() {
+    const nav = document.querySelector<HTMLElement>("#site-nav");
+    const indicator = nav?.querySelector<HTMLElement>("[data-nav-indicator]") ?? undefined;
+    const active = nav?.querySelector<HTMLElement>("a[data-active]") ?? undefined;
+    return { nav, indicator, active };
+  }
+
+  // Box of an item relative to the nav padding edge, the same origin as the indicator.
+  function boxOf(element: HTMLElement): Box {
+    const nav = element.offsetParent as HTMLElement;
+    const navRect = nav.getBoundingClientRect();
+    const rect = element.getBoundingClientRect();
+    return {
+      left: rect.left - navRect.left - nav.clientLeft,
+      top: rect.top - navRect.top - nav.clientTop,
+      width: rect.width,
+      height: rect.height,
+    };
+  }
+
+  function px(box: Box) {
+    return {
+      left: box.left + "px",
+      top: box.top + "px",
+      width: box.width + "px",
+      height: box.height + "px",
+    };
+  }
+
+  // Moves the indicator to the active item without animation.
+  // It runs after layout changes, for example when the web font loads.
+  function realign() {
+    if (frame) return; // The animation already measures the target on every frame.
+    const { indicator, active } = parts();
+    if (indicator && active) Object.assign(indicator.style, px(boxOf(active)));
+  }
+
+  // Reads the rendered box of the indicator, also in the middle of an animation.
+  function currentBox(indicator: HTMLElement): Box | undefined {
+    if (indicator.style.opacity === "0") return undefined;
+    const style = getComputedStyle(indicator);
+    return {
+      left: parseFloat(style.left),
+      top: parseFloat(style.top),
+      width: parseFloat(style.width),
+      height: parseFloat(style.height),
+    };
+  }
+
+  // Position of an underdamped spring from 0 to 1 at time t (seconds).
+  function spring(t: number, stiffness: number, dampingRatio: number) {
+    const w0 = Math.sqrt(stiffness);
+    const wd = w0 * Math.sqrt(1 - dampingRatio * dampingRatio);
+    const decay = Math.exp(-dampingRatio * w0 * t);
+    return 1 - decay * (Math.cos(wd * t) + ((dampingRatio * w0) / wd) * Math.sin(wd * t));
+  }
+
+  // Shape of the drop at time t (seconds).
+  // The leading edge moves first and the trailing edge follows later.
+  // The shape gets thinner when it stretches and wider when it compresses, like a drop of liquid.
+  function liquidBox(from: Box, to: Box, t: number): Box {
+    const forward = to.left + to.width / 2 >= from.left + from.width / 2;
+    const lead = spring(t, 340, 0.6);
+    const trail = spring(Math.max(0, t - 0.04), 150, 0.7);
+    const leftProgress = forward ? trail : lead;
+    const rightProgress = forward ? lead : trail;
+
+    const fromRight = from.left + from.width;
+    const toRight = to.left + to.width;
+    const left = from.left + (to.left - from.left) * leftProgress;
+    const right = fromRight + (toRight - fromRight) * rightProgress;
+    const width = Math.max(right - left, 12);
+
+    const mid = (leftProgress + rightProgress) / 2;
+    const restWidth = from.width + (to.width - from.width) * mid;
+    const restHeight = from.height + (to.height - from.height) * mid;
+    const restTop = from.top + (to.top - from.top) * mid;
+    const thickness = Math.min(1.08, Math.max(0.55, Math.pow(restWidth / width, 0.7)));
+    const height = restHeight * thickness;
+
+    return { left, width, height, top: restTop + (restHeight - height) / 2 };
+  }
+
+  // Animates frame by frame and measures the target on every frame.
+  // If the layout changes during the movement (for example, the web font loads),
+  // the drop follows the new target smoothly and ends exactly on the item.
+  function flow(indicator: HTMLElement, target: HTMLElement, from: Box) {
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = (now - start) / 1000;
+      const to = boxOf(target);
+      if (t >= DURATION / 1000) {
+        frame = 0;
+        Object.assign(indicator.style, px(to));
+        return;
+      }
+      Object.assign(indicator.style, px(liquidBox(from, to, t)));
+      frame = requestAnimationFrame(step);
+    };
+    Object.assign(indicator.style, px(from));
+    frame = requestAnimationFrame(step);
+  }
+
+  function sync(from?: Box) {
+    const { nav, indicator, active } = parts();
+    if (!nav || !indicator) return;
+
+    cancelAnimationFrame(frame);
+    frame = 0;
+
+    if (observer) observer.disconnect();
+    observer = new ResizeObserver(realign);
+    observer.observe(nav);
+    if (active) observer.observe(active);
+
+    if (!active) {
+      indicator.style.opacity = "0";
+      return;
+    }
+    indicator.style.opacity = "1";
+
+    if (!from || !motion.matches) {
+      Object.assign(indicator.style, px(boxOf(active)));
+      return;
+    }
+    flow(indicator, active, from);
+  }
+
+  document.fonts.addEventListener("loadingdone", realign);
+  document.fonts.ready.then(realign);
+
+  document.addEventListener("astro:before-swap", () => {
+    const { indicator } = parts();
+    previous = indicator ? currentBox(indicator) : undefined;
+  });
+
+  document.addEventListener("astro:after-swap", () => {
+    sync(previous);
+    previous = undefined;
+  });
+
+  sync();
 </script>
