@@ -2,13 +2,6 @@
 import Tags from "./Tags.astro";
 import STACK from "@/data/stack";
 const personalImageAlt = "Ignacio Escudero Gonzalez";
-function calculateAge(dob: Date) {
-  let diffMs = Date.now() - dob.getTime();
-  let ageDt = new Date(diffMs);
-  return Math.abs(ageDt.getUTCFullYear() - 1970);
-}
-
-const edad = calculateAge(new Date(1999, 4, 4));
 ---
 
 <article
@@ -22,35 +15,31 @@ const edad = calculateAge(new Date(1999, 4, 4));
         Mi historia
       </h5>
       <p class="animation-reveal-hero animation-delay-2 lg:pr-3">
-        Mi nombre es Ignacio, tengo {edad} años y soy de Buenos Aires, Argentina.
-        Antes de dedicarme al desarrollo de software, exploré distintas áreas académicas,
-        lo que me permitió enriquecer mi perspectiva y descubrir mi verdadera vocación.
-        Lo que más me apasiona de este campo es la posibilidad de combinar creatividad
-        y lógica para resolver problemas.
+        Mi nombre es Ignacio<profile-age></profile-age> y soy de La Plata, Argentina.
+        Me encanta el desarrollo de software porque puedo combinar la creatividad y la lógica para resolver problemas.
       </p>
       <p class="mt-2 animation-reveal-hero animation-delay-3">
-        Actualmente, estoy en la etapa final de la carrera de <strong
-          >Analista Programador Universitario</strong
-        > en la Universidad Nacional de La Plata, y planeo continuar mi formación
-        académica con la Licenciatura en Sistemas.
+        Estudio la <strong>Licenciatura en Sistemas</strong> en la Universidad
+        Nacional de La Plata y estoy en la etapa final de
+        <strong>Analista Programador Universitario</strong>.
       </p>
     </div>
 
     <div>
       <h5 class="text-lg animation-reveal-hero animation-delay-4">
-        Tecnologías
+        Capacidades
       </h5>
-      <div class="animation-reveal-hero animation-delay-5">
-        <h6 class="text-sm text-neutral-700 dark:text-neutral-400">
-          Las que más utilizo
-        </h6>
-        <Tags tags={STACK.primary} />
-      </div>
-      <div class="animation-reveal-hero animation-delay-6 mt-4">
-        <h6 class="text-sm text-neutral-700 dark:text-neutral-400">
-          Utilicé por lo menos una vez
-        </h6>
-        <Tags tags={STACK.secondary} />
+      <div class="grid gap-4 animation-reveal-hero animation-delay-5">
+        {STACK.map(({ group, tags }) => (
+          <div>
+            <h6 class="text-sm text-neutral-700 dark:text-neutral-400">{group}</h6>
+            <Tags tags={tags} />
+          </div>
+        ))}
+        <div>
+          <h6 class="text-sm text-neutral-700 dark:text-neutral-400">Idiomas</h6>
+          <p class="mt-1 text-sm">Español nativo · Inglés intermedio (B1)</p>
+        </div>
       </div>
     </div>
 
@@ -77,3 +66,17 @@ const edad = calculateAge(new Date(1999, 4, 4));
     </div>
   </div>
 </article>
+
+<script>
+  class ProfileAge extends HTMLElement {
+    connectedCallback() {
+      const today = new Date();
+      const birthYear = 1999;
+      const birthdayThisYear = new Date(today.getFullYear(), 4, 4);
+      const age = today.getFullYear() - birthYear - Number(today < birthdayThisYear);
+      this.textContent = `, tengo ${age} años`;
+    }
+  }
+
+  customElements.define("profile-age", ProfileAge);
+</script>

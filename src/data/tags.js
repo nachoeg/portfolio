@@ -24,6 +24,22 @@ import PostgreSQL from "../icons/PostgreSQL.astro";
 import Vue from "../icons/Vue.astro";
 import Shadcn from "@/icons/Shadcn.astro";
 
+import AngularJS from "../icons/AngularJS.svg";
+import RestApi from "../icons/RestApi.svg";
+import Flyway from "../icons/Flyway.svg";
+import Git from "../icons/Git.svg";
+import GitLab from "../icons/GitLab.svg";
+import Github from "../icons/Github.astro";
+import Postman from "../icons/Postman.svg";
+import DBeaver from "../icons/DBeaver.svg";
+import Eclipse from "../icons/Eclipse.svg";
+import Linux from "../icons/Linux.svg";
+import ClaudeCode from "../icons/ClaudeCode.svg";
+import Codex from "../icons/Codex.svg";
+import T3 from "../icons/T3.svg";
+import AgentSkills from "../icons/AgentSkills.svg";
+import Hooks from "../icons/Hooks.svg";
+
 const TAGS = {
   ASTRO: {
     name: "Astro",
@@ -149,6 +165,81 @@ const TAGS = {
     name: "shadcn/ui",
     class: "bg-[#000] border-x border-neutral-700 text-white",
     icon: Shadcn,
+  },
+  ANGULARJS: {
+    name: "AngularJS",
+    class: "bg-[#692331] text-white",
+    icon: AngularJS,
+  },
+  REST: {
+    name: "APIs REST",
+    class: "bg-[#15565e] text-white",
+    icon: RestApi,
+  },
+  FLYWAY: {
+    name: "Flyway",
+    class: "bg-[#8c2633] text-white",
+    icon: Flyway,
+  },
+  GIT: {
+    name: "Git",
+    class: "bg-[#492a27] text-white",
+    icon: Git,
+  },
+  GITLAB: {
+    name: "GitLab",
+    class: "bg-[#4a2941] text-white",
+    icon: GitLab,
+  },
+  GITHUB: {
+    name: "GitHub",
+    class: "bg-[#24292f] text-white",
+    icon: Github,
+  },
+  POSTMAN: {
+    name: "Postman",
+    class: "bg-[#542c24] text-white",
+    icon: Postman,
+  },
+  DBEAVER: {
+    name: "DBeaver",
+    class: "bg-[#465368] text-white",
+    icon: DBeaver,
+  },
+  ECLIPSE: {
+    name: "Eclipse",
+    class: "bg-[#433465] text-white",
+    icon: Eclipse,
+  },
+  LINUX: {
+    name: "Linux",
+    class: "bg-[#40404c] text-white",
+    icon: Linux,
+  },
+  CLAUDE_CODE: {
+    name: "Claude Code",
+    class: "bg-[#4b2c27] text-white",
+    icon: ClaudeCode,
+  },
+  CODEX: {
+    name: "Codex",
+    class: "bg-[#26394c] text-white",
+    icon: Codex,
+  },
+  T3: {
+    name: "T3",
+    class: "bg-[#4d325e] text-white",
+    icon: T3,
+  },
+  AGENT_SKILLS: {
+    name: "Agent Skills",
+    class: "bg-[#54457a] text-white",
+    icon: AgentSkills,
+  },
+  HOOKS: {
+    name: "Hooks",
+    class: "bg-[#23544f] text-white",
+    icon: Hooks,
   },
 };
 

@@ -59,6 +59,18 @@ const { title, description } = Astro.props;
       html {
         font-family: "Onest Variable", system-ui, sans-serif;
         scroll-behavior: smooth;
+        /* Reserve the scrollbar space so centered fixed elements do not shift between pages. */
+        scrollbar-gutter: stable;
+      }
+
+      /* Show only the new navbar during page transitions, so the old one does not ghost. */
+      ::view-transition-old(site-header) {
+        display: none;
+      }
+
+      ::view-transition-group(site-header),
+      ::view-transition-new(site-header) {
+        animation: none;
       }
 
       body {
@@ -313,15 +325,12 @@ const { title, description } = Astro.props;
 
         @keyframes click {
           0% {
-            padding: 0.25rem 1rem;
             scale: 1;
           }
           50% {
-            padding: 0.2rem 0.8rem;
             scale: 0.9;
           }
           100% {
-            padding: 0.25rem 1rem;
             scale: 1;
           }
         }
@@ -363,14 +372,8 @@ const { title, description } = Astro.props;
         }
 
         @keyframes incline-topright {
-          0% {
-            transform: perspective(500px) rotateX(0deg) rotateY(70deg);
-            transform-style: preserve-3d;
-          }
-          100% {
-            transform: perspective(500px) rotateX(0deg) rotateY(0deg);
-            transform-style: preserve-3d;
-          }
+          from { rotate: y 70deg; }
+          to { rotate: y 0deg; }
         }
 
         @keyframes appear {
