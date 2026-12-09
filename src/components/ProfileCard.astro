@@ -170,7 +170,9 @@ import MapPin from "../icons/MapPin.astro";
       const dx = Math.max(rect.left - pointer.x, pointer.x - rect.right, 0);
       const dy = Math.max(rect.top - pointer.y, pointer.y - rect.bottom, 0);
       const distance = Math.max(0, Math.hypot(dx, dy) - 10);
-      const lift = 1 - Math.exp(-distance / Math.max(rect.width, 1));
+      // Larger reach = the elements need more pointer distance to reach full lift.
+      const reach = Math.max(rect.width, 1) * 2;
+      const lift = 1 - Math.exp(-distance / reach);
       card.style.setProperty("--lift", String(lift));
       card.style.setProperty("--rotateX", yaw + "deg");
       card.style.setProperty("--rotateY", pitch + "deg");
