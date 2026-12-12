@@ -1,5 +1,5 @@
 ---
-const { tags, classList } = Astro.props;
+const { tags, classList, revealDelay } = Astro.props;
 interface Tag {
   class: string;
   icon: any;
@@ -9,11 +9,29 @@ interface Tag {
 
 <ul class=`flex flex-row mt-2 gap-2 flex-wrap ${classList}`>
   {
-    tags.map((tag: Tag) => (
-      <li class={`flex overflow-clip text-nowrap gap-x-2 rounded-full text-xs shadow-sm ${tag.class} py-1 px-2`}>
+    tags.map((tag: Tag, index: number) => (
+      <li
+        class:list={["flex overflow-clip text-nowrap gap-x-2 rounded-full text-xs shadow-sm py-1 px-2", tag.class, { "reveal-tag": revealDelay != null }]}
+        style={revealDelay != null ? { animationDelay: `${revealDelay + index * 50}ms` } : undefined}
+      >
         <span class="size-4 shrink-0 [&>svg]:size-full" aria-hidden="true"><tag.icon /></span>
         <span class="truncate">{tag.name}</span>
       </li>
     ))
   }
 </ul>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal-tag {
+      animation: reveal-tag 350ms ease-out both;
+    }
+
+    @keyframes reveal-tag {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+    }
+  }
+</style>

@@ -2,6 +2,7 @@
 import Tags from "./Tags.astro";
 import STACK from "@/data/stack";
 const personalImageAlt = "Ignacio Escudero Gonzalez";
+const capabilityDelay = (index: number) => 500 + index * 100;
 ---
 
 <article
@@ -29,14 +30,14 @@ const personalImageAlt = "Ignacio Escudero Gonzalez";
       <h5 class="text-lg animation-reveal-hero animation-delay-4">
         Capacidades
       </h5>
-      <div class="grid gap-4 animation-reveal-hero animation-delay-5">
-        {STACK.map(({ group, tags }) => (
-          <div>
+      <div class="grid gap-4">
+        {STACK.map(({ group, tags }, index) => (
+          <div class="animation-reveal-hero" style={{ animationDelay: `${capabilityDelay(index)}ms` }}>
             <h6 class="text-sm text-neutral-700 dark:text-neutral-400">{group}</h6>
-            <Tags tags={tags} />
+            <Tags tags={tags} revealDelay={capabilityDelay(index) + 350} />
           </div>
         ))}
-        <div>
+        <div class="animation-reveal-hero" style={{ animationDelay: `${capabilityDelay(STACK.length)}ms` }}>
           <h6 class="text-sm text-neutral-700 dark:text-neutral-400">Idiomas</h6>
           <p class="mt-1 text-sm">Español nativo · Inglés intermedio (B1)</p>
         </div>
@@ -44,8 +45,8 @@ const personalImageAlt = "Ignacio Escudero Gonzalez";
     </div>
 
     <div>
-      <h5 class="text-lg animation-reveal-hero animation-delay-7">Hobbies</h5>
-      <p class="animation-reveal-hero animation-delay-8">
+      <h5 class="text-lg animation-reveal-hero" style={{ animationDelay: `${capabilityDelay(STACK.length + 1)}ms` }}>Hobbies</h5>
+      <p class="animation-reveal-hero" style={{ animationDelay: `${capabilityDelay(STACK.length + 2)}ms` }}>
         <!-- La música me apasiona. Disfruto escuchando, tocando, y a veces incluso
         produciendo! Además en mi tiempo libre me gusta leer, entrenar y hacer
         deporte, en especial el fútbol y el basket. -->
